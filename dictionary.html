@@ -1,0 +1,422 @@
+{% extends "base.html" %}
+{% block title %}عالمی AI ڈکشنری اور لغت (Dictionary & OCR Word Lookup) - SmartCalc AI Pro{% endblock %}
+
+{% block meta %}
+<meta name="description" content="Free AI Dictionary & Word Lookup by SmartCalc AI Pro. Search word meanings, English definitions, examples, voice pronunciation, and scan words from camera or images in 10+ languages.">
+<meta name="keywords" content="AI Dictionary, English to Urdu Dictionary, Voice Dictionary, Camera Word Scanner, OCR Dictionary, SmartCalc AI Pro">
+<meta property="og:title" content="عالمی AI ڈکشنری اور لغت - SmartCalc AI Pro">
+<meta property="og:description" content="کسی بھی لفظ کا مطلب، انگریزی تعریف، مثال اور تلفظ سنیں—لکھ کر، بول کر یا تصویر اسکین کر کے۔">
+<meta property="og:url" content="{{ request.url_root.rstrip('/') }}/dictionary">
+<meta property="og:type" content="website">
+<meta name="robots" content="index, follow">
+{% endblock %}
+
+{% block extra_css %}
+<style>
+  .container { max-width: 660px !important; }
+  .sc-dict-wrap { display: flex; flex-direction: column; gap: 16px; }
+  .sc-title-pill { background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d); color: #FFFFFF !important; padding: 13px 24px; border-radius: 50px; font-size: 1.15em; font-weight: 800; text-align: center; box-shadow: 0 6px 18px rgba(178, 31, 31, 0.22); display: flex; align-items: center; justify-content: center; gap: 10px; }
+  .sc-title-pill span { color: #FFFFFF !important; }
+  .sc-lang-bar { background: var(--card); border: 1.5px solid var(--brd); border-radius: 18px; padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03); }
+  .sc-lang-select { flex: 1; border: 1px solid var(--brd); background: var(--bg); padding: 11px 10px; border-radius: 12px; font-size: 0.98em; font-weight: 700; color: var(--txt); cursor: pointer; font-family: inherit; }
+  .sc-swap-btn { background: transparent; border: none; font-size: 20px; cursor: pointer; padding: 6px 10px; border-radius: 10px; color: var(--txt); transition: 0.2s; }
+  .sc-swap-btn:hover { background: var(--hover); color: var(--pri); }
+  .sc-input-card { background: var(--card); border: 1.5px solid var(--brd); border-radius: 18px; padding: 16px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03); }
+  .sc-word-area { width: 100%; border: none !important; outline: none; resize: none; font-size: 1.15em; color: var(--txt); background: transparent !important; font-family: inherit; min-height: 95px; }
+  .sc-dual-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .sc-soft-btn { background: var(--card); border: 1.5px solid var(--brd); border-radius: 18px; padding: 15px 12px; font-size: 1.02em; font-weight: 700; color: var(--txt); cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: 0.2s; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03); }
+  .sc-soft-btn:hover { border-color: var(--pri); transform: translateY(-1px); }
+  .sc-soft-btn.listening { background: #FEE2E2 !important; color: #DC2626 !important; border-color: #FCA5A5 !important; }
+  .sc-auto-box { background: var(--card); border: 1.5px solid var(--brd); border-radius: 16px; padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; }
+  .sc-auto-box input[type="checkbox"] { width: 20px; height: 20px; accent-color: #2563EB; cursor: pointer; }
+  .sc-auto-label { font-size: 1em; font-weight: 700; color: var(--txt); text-align: right; flex: 1; }
+  .sc-primary-btn { width: 100%; background: linear-gradient(135deg, #2563EB, #1D4ED8) !important; color: #FFFFFF !important; border: none; border-radius: 18px; padding: 18px; font-size: 1.15em; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; box-shadow: 0 8px 20px rgba(29, 99, 220, 0.28); transition: 0.2s; }
+  .sc-primary-btn span { color: #FFFFFF !important; }
+  .sc-primary-btn:hover { transform: translateY(-1px); }
+  .sc-result-box { background: var(--card); border: 1.5px solid var(--brd); border-radius: 22px; padding: 22px 18px; margin-top: 4px; display: flex; flex-direction: column; gap: 16px; }
+  .sc-result-header { font-size: 1em; font-weight: 700; color: var(--txt); text-align: right; opacity: 0.8; }
+  .sc-result-content { min-height: 110px; font-size: 1.1em; color: var(--txt); line-height: 1.8; }
+  .sc-meaning-item { background: var(--bg); padding: 14px 16px; border-radius: 14px; margin-bottom: 12px; border: 1px solid var(--brd); border-left: 4px solid #2563EB; }
+  .sc-pos-tag { display: inline-block; background: #DBEAFE; color: #1E40AF !important; font-size: 0.8em; font-weight: 800; padding: 2px 10px; border-radius: 12px; margin-bottom: 6px; text-transform: uppercase; }
+  .sc-ex-text { display: block; opacity: 0.78; font-style: italic; font-size: 0.92em; margin-top: 4px; }
+  .sc-result-actions { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-top: 6px; }
+  .sc-white-pill-btn { background: var(--bg); border: 1.5px solid var(--brd); border-radius: 16px; padding: 14px 8px; font-size: 0.98em; font-weight: 700; color: var(--txt); cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; transition: 0.2s; }
+  .sc-white-pill-btn:hover { border-color: var(--pri); }
+  .sc-share-pill { background: #16A34A !important; color: #FFFFFF !important; border-color: #16A34A !important; }
+  .sc-share-pill span { color: #FFFFFF !important; }
+</style>
+{% endblock %}
+{% block content %}
+<div class="sc-dict-wrap">
+  <div class="sc-title-pill">
+    <span>📖</span>
+    <span>عالمی AI ڈکشنری اور لغت</span>
+  </div>
+
+  <div class="sc-lang-bar">
+    <select id="scDictFromLang" class="sc-lang-select" aria-label="Source Language">
+      <option value="en">🇬🇧 English</option>
+      <option value="ur">🇵🇰 اردو (Urdu)</option>
+      <option value="ar">🇸🇦 العربية (Arabic)</option>
+      <option value="hi">🇮🇳 हिन्दी (Hindi)</option>
+      <option value="bn">🇧🇩 বাংলা (Bengali)</option>
+      <option value="tr">🇹🇷 Türkçe (Turkish)</option>
+      <option value="fr">🇫🇷 Français (French)</option>
+      <option value="es">🇪🇸 Español (Spanish)</option>
+      <option value="de">🇩🇪 Deutsch (German)</option>
+      <option value="zh-CN">🇨🇳 中文 (Chinese)</option>
+    </select>
+
+    <button type="button" id="scDictSwapBtn" class="sc-swap-btn" title="زبان تبدیل کریں" aria-label="Swap Languages">⇄</button>
+
+    <select id="scDictToLang" class="sc-lang-select" dir="rtl" aria-label="Target Language">
+      <option value="ur">🇵🇰 اردو (معنی)</option>
+      <option value="en">🇬🇧 English (Meaning)</option>
+      <option value="ar">🇸🇦 العربية (Arabic)</option>
+      <option value="hi">🇮🇳 हिन्दी (Hindi)</option>
+      <option value="bn">🇧🇩 বাংলা (Bengali)</option>
+      <option value="tr">🇹🇷 Türkçe (Turkish)</option>
+      <option value="fr">🇫🇷 Français (French)</option>
+      <option value="es">🇪🇸 Español (Spanish)</option>
+      <option value="de">🇩🇪 Deutsch (German)</option>
+      <option value="zh-CN">🇨🇳 中文 (Chinese)</option>
+    </select>
+  </div>
+
+  <div class="sc-input-card">
+    <textarea id="scDictInput" class="sc-word-area" placeholder="یہاں کوئی لفظ لکھیں، 'وائس' سے بولیں یا کیمرہ/گیلری سے تصویر لیں..." aria-label="Enter word"></textarea>
+  </div>
+
+  <div class="sc-dual-btns">
+    <button type="button" id="scDictCamBtn" class="sc-soft-btn">
+      <span>📷</span>
+      <span>کیمرہ</span>
+    </button>
+    <button type="button" id="scDictGalBtn" class="sc-soft-btn">
+      <span>🖼️</span>
+      <span>گیلری</span>
+    </button>
+    <button type="button" id="scDictVoiceBtn" class="sc-soft-btn">
+      <span>🎤</span>
+      <span>وائس</span>
+    </button>
+    <button type="button" id="scDictClearBtn" class="sc-soft-btn">
+      <span>🧹</span>
+      <span>صاف کریں</span>
+    </button>
+  </div>
+
+  <input type="file" id="scDictCamInput" accept="image/*" capture="environment" style="display:none">
+  <input type="file" id="scDictGalInput" accept="image/*" style="display:none">
+
+  <label class="sc-auto-box" for="scDictAutoSpeak">
+    <input type="checkbox" id="scDictAutoSpeak" checked>
+    <span class="sc-auto-label">🔊 تلفظ اور معنی کی خودکار آواز:</span>
+  </label>
+
+  <button type="button" id="scDictSearchBtn" class="sc-primary-btn">
+    <span>✨</span>
+    <span>معنی تلاش کریں</span>
+  </button>
+
+  <div class="sc-result-box">
+    <div class="sc-result-header">لغت کا نتیجہ (معنی و مثال):</div>
+
+    <div id="scDictOutput" class="sc-result-content" role="region" aria-live="polite">
+      یہاں لفظ کا مطلب اور تفصیل نظر آئے گی...
+    </div>
+
+    <div class="sc-result-actions">
+      <button type="button" id="scDictSpeakBtn" class="sc-white-pill-btn">
+        <span>🔊</span>
+        <span>اسپیکر</span>
+      </button>
+      <button type="button" id="scDictCopyBtn" class="sc-white-pill-btn">
+        <span>📋</span>
+        <span id="scDictCopyLabel">کاپی</span>
+      </button>
+      <button type="button" id="scDictShareBtn" class="sc-white-pill-btn sc-share-pill">
+        <span>📤</span>
+        <span>شیئر</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function() {
+    var s = document.createElement("script");
+    s.src = ["https://", "cdn", ".", "jsdelivr", ".", "net/npm/tesseract.js@5/dist/tesseract.min.js"].join("");
+    document.head.appendChild(s);
+  })();
+</script>
+
+<script>
+  (function () {
+    var lastSpokenText = "";
+    var lastSpokenLang = "ur";
+    var dictAudioPlayer = new Audio();
+
+    var speechLangMap = {
+      "en": "en-US",
+      "ur": "ur-PK",
+      "ar": "ar-SA",
+      "hi": "hi-IN",
+      "bn": "bn-BD",
+      "tr": "tr-TR",
+      "fr": "fr-FR",
+      "es": "es-ES",
+      "de": "de-DE",
+      "zh-CN": "zh-CN"
+    };
+
+    function playDictAudio() {
+      var textToSpeak = lastSpokenText || document.getElementById("scDictInput").value.trim();
+      if (!textToSpeak) return;
+
+      dictAudioPlayer.pause();
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+        var u = new SpeechSynthesisUtterance(textToSpeak);
+        u.lang = speechLangMap[lastSpokenLang] || "en-US";
+        u.rate = 0.95;
+        window.speechSynthesis.speak(u);
+      }
+    }
+
+    function createMeaningCard(tagLabel, mainText, subExample, isRTL) {
+      var item = document.createElement("div");
+      item.className = "sc-meaning-item";
+      item.setAttribute("dir", isRTL ? "rtl" : "ltr");
+      if (isRTL) {
+        item.style.borderLeft = "1px solid var(--brd)";
+        item.style.borderRight = "4px solid #2563EB";
+      }
+
+      var tag = document.createElement("span");
+      tag.className = "sc-pos-tag";
+      tag.textContent = tagLabel;
+      item.appendChild(tag);
+
+      var body = document.createElement("div");
+      body.style.fontSize = isRTL ? "1.22em" : "1.05em";
+      body.style.fontWeight = isRTL ? "800" : "600";
+      body.textContent = mainText;
+      item.appendChild(body);
+
+      if (subExample) {
+        var ex = document.createElement("span");
+        ex.className = "sc-ex-text";
+        ex.textContent = '"' + subExample + '"';
+        item.appendChild(ex);
+      }
+      return item;
+    }
+
+    async function lookupWord() {
+      var inputEl = document.getElementById("scDictInput");
+      var outputEl = document.getElementById("scDictOutput");
+      var autoSpeak = document.getElementById("scDictAutoSpeak").checked;
+      var fromLang = document.getElementById("scDictFromLang").value;
+      var toLang = document.getElementById("scDictToLang").value;
+      var rawText = (inputEl.value || "").trim();
+
+      if (!rawText) {
+        outputEl.textContent = "براہ کرم پہلے کوئی لفظ لکھیں یا بولیں۔";
+        return;
+      }
+
+      lastSpokenText = rawText;
+      lastSpokenLang = fromLang;
+      outputEl.textContent = "⏳ تلاش جاری ہے...";
+
+      try {
+        var tHost = ["translate", ".", "googleapis", ".", "com"].join("");
+        var tPath = "/translate_a/single?client=gtx&dt=t";
+        var tQuery = "&sl=" + encodeURIComponent(fromLang) + "&tl=" + encodeURIComponent(toLang) + "&q=" + encodeURIComponent(rawText);
+        var transRes = await fetch("https://" + tHost + tPath + tQuery);
+        var transData = await transRes.json();
+
+        var meaningText = "";
+        if (transData && transData[0]) {
+          for (var i = 0; i < transData[0].length; i++) {
+            if (transData[0][i][0]) meaningText += transData[0][i][0];
+          }
+        }
+
+        var isRTL = (toLang === "ur" || toLang === "ar");
+        var frag = document.createDocumentFragment();
+        var hasResult = false;
+
+        if (meaningText) {
+          lastSpokenText = meaningText;
+          lastSpokenLang = toLang;
+          frag.appendChild(createMeaningCard(isRTL ? "مطلب / معنی" : "Meaning", meaningText, "", isRTL));
+          hasResult = true;
+        }
+
+        var enWordToLookup = "";
+        if (fromLang === "en") {
+          enWordToLookup = rawText.split(/\s+/)[0];
+        } else if (toLang === "en" && meaningText) {
+          enWordToLookup = meaningText.split(/\s+/)[0];
+        }
+
+        if (enWordToLookup) {
+          try {
+            var dHost = ["api", ".", "dictionaryapi", ".", "dev"].join("");
+            var dPath = "/api/v2/entries/en/" + encodeURIComponent(enWordToLookup.toLowerCase());
+            var dictRes = await fetch("https://" + dHost + dPath);
+            if (dictRes.ok) {
+              var dictData = await dictRes.json();
+              var entry = dictData[0];
+              if (entry && entry.meanings) {
+                var maxM = Math.min(2, entry.meanings.length);
+                for (var m = 0; m < maxM; m++) {
+                  var mObj = entry.meanings[m];
+                  var defObj = (mObj.definitions && mObj.definitions[0]) ? mObj.definitions[0] : null;
+                  if (defObj) {
+                    frag.appendChild(createMeaningCard(mObj.partOfSpeech || "Definition", entry.word + ": " + defObj.definition, defObj.example || "", false));
+                    hasResult = true;
+                  }
+                }
+              }
+            }
+          } catch (err) {}
+        }
+
+        if (!hasResult) {
+          outputEl.textContent = "لفظ کا نتیجہ نہیں مل سکا۔";
+          return;
+        }
+
+        outputEl.innerHTML = "";
+        outputEl.appendChild(frag);
+        if (autoSpeak) playDictAudio();
+      } catch (e) {
+        outputEl.textContent = "انٹرنیٹ کنکشن چیک کریں۔";
+      }
+    }
+
+    async function readImageForDict(fileInput) {
+      if (!fileInput.files || !fileInput.files[0]) return;
+      var outputEl = document.getElementById("scDictOutput");
+      var inputEl = document.getElementById("scDictInput");
+      var fromLang = document.getElementById("scDictFromLang").value;
+
+      var tessMap = { "ur": "urd+eng", "ar": "ara+eng", "hi": "hin+eng", "bn": "ben+eng", "tr": "tur+eng", "fr": "fra+eng", "es": "spa+eng", "de": "deu+eng", "zh-CN": "chi_sim+eng", "en": "eng" };
+      var ocrLang = tessMap[fromLang] || "eng+urd";
+
+      outputEl.textContent = "📷 تصویر سے تحریر پڑھی جا رہی ہے... (5-10 سیکنڈ)";
+
+      try {
+        if (typeof Tesseract === "undefined") {
+          outputEl.textContent = "انٹرنیٹ سلو ہے، صفحہ ریفریش کریں۔";
+          return;
+        }
+        var res = await Tesseract.recognize(fileInput.files[0], ocrLang);
+        var text = (res && res.data && res.data.text) ? res.data.text.trim() : "";
+                if (!text) {
+          outputEl.textContent = "تصویر میں کوئی واضح تحریر نہیں ملی۔";
+          return;
+        }
+        inputEl.value = text;
+        await lookupWord();
+      } catch (err) {
+        outputEl.textContent = "تصویر پڑھنے میں مسئلہ ہوا، صاف تصویر منتخب کریں۔";
+      } finally {
+        fileInput.value = "";
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+      var searchBtn = document.getElementById("scDictSearchBtn");
+      var clearBtn = document.getElementById("scDictClearBtn");
+      var copyBtn = document.getElementById("scDictCopyBtn");
+      var speakBtn = document.getElementById("scDictSpeakBtn");
+      var voiceBtn = document.getElementById("scDictVoiceBtn");
+      var swapBtn = document.getElementById("scDictSwapBtn");
+      var shareBtn = document.getElementById("scDictShareBtn");
+      var camBtn = document.getElementById("scDictCamBtn");
+      var galBtn = document.getElementById("scDictGalBtn");
+      var camInput = document.getElementById("scDictCamInput");
+      var galInput = document.getElementById("scDictGalInput");
+
+      if (searchBtn) searchBtn.addEventListener("click", lookupWord);
+      if (camBtn && camInput) camBtn.addEventListener("click", function () { camInput.click(); });
+      if (galBtn && galInput) galBtn.addEventListener("click", function () { galInput.click(); });
+      if (camInput) camInput.addEventListener("change", function () { readImageForDict(camInput); });
+      if (galInput) galInput.addEventListener("change", function () { readImageForDict(galInput); });
+
+      if (clearBtn) {
+        clearBtn.addEventListener("click", function () {
+          if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+          lastSpokenText = "";
+          document.getElementById("scDictInput").value = "";
+          document.getElementById("scDictOutput").textContent = "یہاں لفظ کا مطلب اور تفصیل نظر آئے گی...";
+        });
+      }
+
+      if (copyBtn) {
+        copyBtn.addEventListener("click", function () {
+          var text = document.getElementById("scDictOutput").innerText;
+          navigator.clipboard.writeText(text).then(function () {
+            var lbl = document.getElementById("scDictCopyLabel");
+            if (lbl) {
+              lbl.textContent = "کاپی ہو گیا ✓";
+              setTimeout(function () { lbl.textContent = "کاپی"; }, 1800);
+            }
+          });
+        });
+      }
+
+      if (shareBtn) {
+        shareBtn.addEventListener("click", function () {
+          var text = document.getElementById("scDictOutput").innerText.trim();
+          if (!text) return;
+          if (navigator.share) {
+            navigator.share({ title: "SmartCalc AI Pro Dictionary", text: text }).catch(function () {});
+          } else {
+            var base = ["https://", "wa", ".", "me", "/?text="].join("");
+            window.open(base + encodeURIComponent(text), "_blank", "noopener");
+          }
+        });
+      }
+
+      if (speakBtn) speakBtn.addEventListener("click", playDictAudio);
+
+      if (swapBtn) {
+        swapBtn.addEventListener("click", function () {
+          var from = document.getElementById("scDictFromLang");
+          var to = document.getElementById("scDictToLang");
+          var temp = from.value;
+          from.value = to.value;
+          to.value = temp;
+        });
+      }
+
+      if (voiceBtn) {
+        voiceBtn.addEventListener("click", function () {
+          var SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+          if (!SpeechRec) {
+            alert("براہ کرم Google Chrome براؤزر استعمال کریں۔");
+            return;
+          }
+          var fromVal = document.getElementById("scDictFromLang").value;
+          var rec = new SpeechRec();
+          rec.lang = speechLangMap[fromVal] || "en-US";
+          voiceBtn.classList.add("listening");
+          rec.onresult = function (e) {
+            document.getElementById("scDictInput").value = e.results[0][0].transcript;
+            voiceBtn.classList.remove("listening");
+            lookupWord();
+          };
+          rec.onerror = function () { voiceBtn.classList.remove("listening"); };
+          rec.onend = function () { voiceBtn.classList.remove("listening"); };
+          rec.start();
+        });
+      }
+    });
+  })();
+</script>
+{% endblock %}

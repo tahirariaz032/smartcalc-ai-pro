@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% block title %}Privacy Policy - SmartCalc AI Pro{% endblock %}
+
+{% block meta %}
+<meta name="description" content="Read the official Privacy Policy of SmartCalc AI Pro. Learn how we protect your privacy, camera permissions, local storage preferences, and cookies.">
+<meta name="keywords" content="SmartCalc AI Pro Privacy Policy, user data protection, camera privacy, cookies policy">
+<meta property="og:title" content="Privacy Policy - SmartCalc AI Pro">
+<meta property="og:description" content="Your privacy and personal control are our top priority at SmartCalc AI Pro.">
+<meta property="og:url" content="{{ request.url_root.rstrip('/') }}/privacy">
+<meta property="og:type" content="website">
+<meta name="robots" content="index, follow">
+{% endblock %}
+
+{% block extra_css %}
+<style>
+  .privacy-wrap { max-width: 880px; margin: 0 auto; }
+  .top-nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; flex-wrap: wrap; gap: 10px; }
+  .top-nav a { color: var(--pri); text-decoration: none; font-weight: 700; }
+  .p-card { background: var(--card); color: var(--txt); padding: 26px; border-radius: 18px; box-shadow: 0 4px 16px rgba(0,0,0,0.04); margin-bottom: 20px; border: 1px solid var(--brd); }
+  .p-card h1, .p-card h2 { color: var(--txt); margin-bottom: 12px; }
+  .p-card p { margin-bottom: 12px; opacity: 0.92; }
+  .toggle-row { display: flex; justify-content: space-between; align-items: center; padding: 14px; border: 1px solid var(--brd); border-radius: 10px; margin-bottom: 10px; background: var(--bg); }
+  .p-btn { padding: 10px 18px; border: none; border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 14px; color: #fff !important; margin: 4px 4px 4px 0; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; transition: 0.2s; }
+  .p-btn:hover { opacity: 0.92; transform: translateY(-1px); }
+  .b-dark { background: #0F172A; }
+  .b-red { background: #DC2626; }
+  .b-green { background: #16A34A; }
+  .b-blue { background: #2563EB; }
+  .contact-list { list-style: none; padding: 0; margin-top: 10px; }
+  .contact-list li { margin-bottom: 10px; }
+  .contact-list a { color: var(--pri); font-weight: 600; text-decoration: none; }
+  .contact-list a:hover { text-decoration: underline; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="privacy-wrap">
+  <div class="top-nav">
+    <a href="/">← Back to Home (SmartCalc AI Pro)</a>
+    <button type="button" class="p-btn b-blue" onclick="sharePrivacy()">📤 Share Privacy Policy</button>
+  </div>
+
+  <section class="p-card">
+    <h1>Privacy Policy</h1>
+    <p><strong>Last Updated:</strong> December 2026 | <strong>Official Website:</strong> <a href="{{ request.url_root }}" style="color:var(--pri); font-weight:700;">{{ request.url_root.rstrip('/') }}</a></p>
+    <p>Welcome to <strong>SmartCalc AI Pro</strong>. Your privacy and personal choice are our top priority. Every visitor has complete freedom to use our calculators and tools without mandatory registration and can control what data is saved in their browser.</p>
+  </section>
+
+  <section class="p-card" style="border: 2px solid var(--brd);">
+    <h2>🎛️ User Privacy Control Panel (Your Choice, Your Control)</h2>
+    <p>You can customize your privacy preferences below at any time:</p>
+    <div class="toggle-row">
+      <span><strong>1. Essential Theme &amp; Color Preferences (Required)</strong></span>
+      <input type="checkbox" checked disabled aria-label="Essential Theme Preferences">
+    </div>
+    <div class="toggle-row">
+      <span><strong>2. Save Calculator &amp; Notepad History Locally</strong></span>
+      <input type="checkbox" id="hPref" aria-label="Save History Locally">
+    </div>
+    <div class="toggle-row">
+      <span><strong>3. Personalized Advertising Preferences</strong></span>
+      <input type="checkbox" id="aPref" aria-label="Personalized Advertising Preferences">
+    </div>
+    <div style="margin-top: 14px;">
+      <button type="button" class="p-btn b-dark" onclick="saveP()">✅ Save My Preferences</button>
+      <button type="button" class="p-btn b-red" onclick="clearP()">🗑️ Delete All My Local Data Now</button>
+    </div>
+    <p id="pMsg" style="color:#16A34A; font-weight:bold; margin-top:10px;"></p>
+  </section>
+
+  <section class="p-card">
+    <h2>1. No-Account Access &amp; Personal Information</h2>
+    <p>You can use our Scientific Calculator, Zakat Calculator, Gold &amp; Silver Rate Calculator, Age Calculator, Notepad, and QR Scanner without creating an account. If you voluntarily create an account, your email and username are used solely for login authentication and are never sold or shared with third parties.</p>
+
+    <h2>2. Camera, Photo Capture &amp; QR Scanner Permissions</h2>
+    <p>Our <strong>Camera &amp; QR Scanner</strong> only activates when you explicitly click the start button and grant browser permission. <strong>Zero Server Storage:</strong> Any photos you capture or QR codes you scan are processed directly on your device and are never uploaded or stored on our servers.</p>
+
+    <h2>3. Cookies &amp; Third-Party Advertising (Google AdSense / Adsterra)</h2>
+    <p>To keep SmartCalc AI Pro free for everyone, we may display ads through third-party networks such as <strong>Google AdSense</strong> and <strong>Adsterra</strong>. These partners may use cookies to serve relevant ads. You can opt out of personalized advertising anytime through your Google Ads Settings.</p>
+
+    <h2>4. Your Data Deletion Rights &amp; Contact Us</h2>
+    <p>If you wish to delete your account, ask questions about this Privacy Policy, or request support, please contact us directly:</p>
+    <ul class="contact-list">
+      <li>🌐 <strong>Website URL:</strong> <a href="{{ request.url_root }}">{{ request.url_root.rstrip('/') }}</a></li>
+      <li>📱 <strong>Phone / WhatsApp Number:</strong> <a href="tel:+923014917794">+92 301 4917794</a></li>
+      <li>📝 <strong>Contact Form:</strong> <a href="/contact">Open Official Contact Page</a></li>
+    </ul>
+    <div style="margin-top: 14px;">
+      <a href="javascript:void(0)" onclick="openPrivacyWhatsApp()" class="p-btn b-green">💬 Chat on WhatsApp</a>
+      <a href="tel:+923014917794" class="p-btn b-dark">📞 Call Now</a>
+    </div>
+  </section>
+</div>
+
+<script>
+  window.addEventListener("DOMContentLoaded", function() {
+    document.getElementById("hPref").checked = localStorage.getItem("sc_hist") === "true";
+    document.getElementById("aPref").checked = localStorage.getItem("sc_ads") === "true";
+  });
+
+  function saveP() {
+    localStorage.setItem("sc_hist", document.getElementById("hPref").checked);
+    localStorage.setItem("sc_ads", document.getElementById("aPref").checked);
+    document.getElementById("pMsg").innerText = "✅ Your privacy preferences have been saved!";
+  }
+
+  function clearP() {
+    localStorage.clear();
+    sessionStorage.clear();
+    document.getElementById("hPref").checked = false;
+    document.getElementById("aPref").checked = false;
+    document.getElementById("pMsg").innerText = "🗑️ All local data has been deleted from this browser!";
+  }
+
+  function openPrivacyWhatsApp() {
+    const base = ["https://", "wa", ".", "me", "/"].join("");
+    window.open(base + "923014917794", "_blank", "noopener");
+  }
+
+  function sharePrivacy() {
+    const url = window.location.href;
+    if (navigator.share) {
+      navigator.share({ title: "SmartCalc AI Pro Privacy Policy", url: url }).catch(function() {});
+    } else {
+      const base = ["https://", "wa", ".", "me", "/?text="].join("");
+      window.open(base + encodeURIComponent("SmartCalc AI Pro Privacy Policy: " + url), "_blank", "noopener");
+    }
+  }
+</script>
+{% endblock %}

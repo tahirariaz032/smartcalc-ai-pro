@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+{% block title %}لاگ ان کریں (Login) - SmartCalc AI Pro{% endblock %}
+
+{% block meta %}
+<meta name="description" content="Log in to your SmartCalc AI Pro account to access saved settings and personalized smart tools.">
+<meta property="og:title" content="Login - SmartCalc AI Pro">
+<meta property="og:url" content="{{ request.url_root.rstrip('/') }}/login">
+<meta name="robots" content="noindex, follow">
+{% endblock %}
+
+{% block extra_css %}
+<style>
+  .auth-wrap {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 25px 10px;
+  }
+  .auth-card {
+    background: var(--card);
+    color: var(--txt);
+    border: 1.5px solid var(--brd);
+    border-radius: 24px;
+    padding: 36px 28px;
+    width: 100%;
+    max-width: 420px;
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.08);
+    text-align: center;
+  }
+  .auth-logo {
+    font-size: 1.7rem;
+    font-weight: 800;
+    color: var(--pri);
+    margin-bottom: 6px;
+    display: block;
+    text-decoration: none;
+  }
+  .auth-subtitle {
+    opacity: 0.8;
+    font-size: 0.98rem;
+    font-weight: 600;
+    margin-bottom: 24px;
+  }
+  .error-msg {
+    background: #FEE2E2;
+    border: 1px solid #FCA5A5;
+    color: #B91C1C;
+    padding: 10px 14px;
+    border-radius: 12px;
+    margin-bottom: 18px;
+    font-size: 0.9rem;
+    font-weight: 700;
+  }
+  .input-group {
+    margin-bottom: 18px;
+    text-align: right;
+    direction: rtl;
+  }
+  .input-group label {
+    display: block;
+    font-size: 0.92rem;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .input-group input {
+    width: 100%;
+    padding: 13px 15px;
+    border-radius: 12px;
+    border: 1.5px solid var(--brd);
+    background: var(--bg);
+    color: var(--txt);
+    font-size: 1rem;
+    outline: none;
+    transition: 0.2s;
+    direction: ltr;
+    text-align: left;
+  }
+  .input-group input:focus {
+    border-color: #2563EB;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+  }
+  .btn-submit {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #2563EB, #0284C7);
+    color: #FFFFFF !important;
+    font-size: 1.05rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: 0.2s;
+    margin-top: 8px;
+    box-shadow: 0 8px 18px rgba(37, 99, 235, 0.25);
+  }
+  .btn-submit:hover {
+    transform: translateY(-2px);
+  }
+  .auth-footer-links {
+    margin-top: 22px;
+    font-size: 0.92rem;
+    font-weight: 600;
+    direction: rtl;
+  }
+  .auth-footer-links a {
+    color: var(--pri);
+    text-decoration: none;
+    font-weight: 800;
+  }
+  .auth-footer-links a:hover {
+    text-decoration: underline;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-wrap">
+  <div class="auth-card">
+    <a href="/" class="auth-logo">⚡ SmartCalc AI Pro</a>
+    <p class="subtitle auth-subtitle">اپنے اکاؤنٹ میں لاگ ان کریں</p>
+
+    {% if error %}
+      <div class="error-msg">{{ error }}</div>
+    {% endif %}
+
+    <div id="loginFieldsBox">
+      <div class="input-group">
+        <label for="liEmail">ای میل (Email)</label>
+        <input type="email" id="liEmail" name="email" placeholder="example@gmail.com" required autocomplete="email">
+      </div>
+
+      <div class="input-group">
+        <label for="liPassword">پاس ورڈ (Password)</label>
+        <input type="password" id="liPassword" name="password" placeholder="••••••••" required autocomplete="current-password">
+      </div>
+
+      <button type="button" class="btn-submit" onclick="submitLoginData()">لاگ ان کریں (Login)</button>
+    </div>
+
+    <div class="auth-footer-links">
+      نیا اکاؤنٹ بنانا چاہتے ہیں؟ <a href="/signup">سائن اپ کریں (Signup)</a>
+    </div>
+  </div>
+</div>
+
+<script>
+  function submitLoginData() {
+    const e = document.getElementById("liEmail").value.trim();
+    const p = document.getElementById("liPassword").value.trim();
+
+    if (!e || !p) {
+      alert("براہ کرم اپنا ای میل اور پاس ورڈ درج کریں۔");
+      return;
+    }
+
+    const f = document.createElement("form");
+    f.method = "POST";
+    f.action = "/login";
+
+    const fields = { email: e, password: p };
+    for (let key in fields) {
+      const inp = document.createElement("input");
+      inp.type = "hidden";
+      inp.name = key;
+      inp.value = fields[key];
+      f.appendChild(inp);
+    }
+    document.body.appendChild(f);
+    f.submit();
+  }
+</script>
+{% endblock %}
+

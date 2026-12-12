@@ -1,0 +1,294 @@
+{% extends "base.html" %}
+{% block title %}SmartCalc AI Pro - Smart Calculators, Voice Translator & QR Tools{% endblock %}
+
+{% block extra_css %}
+<style>
+  /* جدید ہیرو سیکشن */
+  .hero-section {
+    background: var(--card);
+    border: 1px solid var(--brd);
+    border-radius: 24px;
+    padding: 45px 24px;
+    text-align: center;
+    margin-bottom: 32px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-badge {
+    display: inline-block;
+    background: #EFF6FF;
+    color: #1D4ED8;
+    font-weight: 700;
+    font-size: 13px !important;
+    padding: 6px 16px;
+    border-radius: 50px;
+    margin-bottom: 16px;
+    border: 1px solid #BFDBFE;
+  }
+  .hero-section h1 {
+    font-weight: 800;
+    margin-bottom: 14px;
+    color: var(--txt);
+    letter-spacing: -0.5px;
+  }
+  .hero-section p {
+    max-width: 680px;
+    margin: 0 auto 26px;
+    opacity: 0.88;
+    color: var(--txt);
+  }
+  .hero-actions {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .btn-hero {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 13px 24px;
+    border-radius: 12px;
+    font-weight: 700;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .btn-hero:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+  }
+  .btn-dark { background: #0F172A; color: #FFFFFF !important; }
+  .btn-blue { background: #2563EB; color: #FFFFFF !important; }
+  .btn-voice { background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d); color: #FFFFFF !important; }
+  .btn-green { background: #16A34A; color: #FFFFFF !important; }
+
+  /* ٹولز کارڈز گرڈ */
+  .section-heading {
+    text-align: center;
+    margin-bottom: 22px;
+    font-weight: 800;
+    color: var(--txt);
+  }
+  .tools-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+    margin-bottom: 35px;
+  }
+  .tool-card {
+    background: var(--card);
+    border: 1px solid var(--brd);
+    border-radius: 20px;
+    padding: 26px 22px;
+    text-align: center;
+    transition: transform 0.25s, box-shadow 0.25s, border-color 0.25s;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .tool-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.07);
+    border-color: var(--pri);
+  }
+  .tool-icon {
+    font-size: 38px !important;
+    margin-bottom: 12px;
+    display: inline-block;
+  }
+  .tool-card h3 {
+    font-weight: 800;
+    margin-bottom: 10px;
+    color: var(--txt);
+  }
+  .tool-card p {
+    opacity: 0.85;
+    margin-bottom: 20px;
+    color: var(--txt);
+  }
+  .card-link {
+    display: inline-block;
+    background: #EFF6FF;
+    color: #1D4ED8 !important;
+    text-decoration: none;
+    padding: 10px 20px;
+    border-radius: 10px;
+    font-weight: 700;
+    transition: background 0.2s, color 0.2s;
+  }
+  .tool-card:hover .card-link {
+    background: #2563EB;
+    color: #FFFFFF !important;
+  }
+
+  /* کلر کسٹمائزر پینل */
+  .theme-panel {
+    background: var(--card);
+    border: 1px solid var(--brd);
+    border-radius: 20px;
+    padding: 26px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+  }
+  .theme-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .preset-btns {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .preset-btn {
+    padding: 7px 14px;
+    border-radius: 8px;
+    border: 1px solid #CBD5E1;
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 13px !important;
+  }
+  .color-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+  }
+  .picker-box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #F1F5F9;
+    color: #0F172A;
+    padding: 8px 16px;
+    border-radius: 12px;
+    font-weight: 700;
+    border: 1px solid #CBD5E1;
+  }
+  .picker-box input[type="color"] {
+    width: 36px;
+    height: 30px;
+    border: none;
+    cursor: pointer;
+    background: none;
+  }
+  .btn-reset {
+    background: #0F172A;
+    color: #FFFFFF;
+    border: none;
+    padding: 11px 18px;
+    border-radius: 12px;
+    cursor: pointer;
+    font-weight: 700;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- 1. ہیرو سیکشن -->
+<section class="hero-section">
+  <span class="hero-badge">✨ All-in-One AI & Smart Utility Suite</span>
+  <h1>Everyday Smart Calculators & AI Tools</h1>
+  <p>
+    Use our Scientific Calculator, Zakat Calculator, Gold & Silver Rate Calculator, Age Calculator, Smart Notepad, High-Speed QR Scanner, and Real-Time Voice-to-Voice Translator freely with complete privacy control.
+  </p>
+  <div class="hero-actions">
+    <a href="/calculator" class="btn-hero btn-dark">🧮 Open All Calculators</a>
+    <a href="/translator" class="btn-hero btn-voice">🎙️ Voice-to-Voice Translator</a>
+    <a href="/scanner" class="btn-hero btn-blue">📷 Camera & QR Scanner</a>
+    <button type="button" class="btn-hero btn-green" onclick="App.sharePlatform()">📤 Share Website</button>
+  </div>
+</section>
+
+<!-- 2. تمام سمارٹ ٹولز کا گرڈ -->
+<h2 class="section-heading">🚀 Explore Our Smart Tools</h2>
+<section class="tools-grid">
+  <div class="tool-card">
+    <div>
+      <span class="tool-icon">🎙️</span>
+      <h3>Voice-to-Voice Translator</h3>
+      <p>Speak in your language and hear instant real-time voice translation, or translate text from camera & gallery photos.</p>
+    </div>
+    <a href="/translator" class="card-link">Open Translator →</a>
+  </div>
+
+  <div class="tool-card">
+    <div>
+      <span class="tool-icon">🧮</span>
+      <h3>Scientific & Age Calculator</h3>
+      <p>Perform basic and advanced scientific math calculations, plus exact age calculation in years, months, and days.</p>
+    </div>
+    <a href="/calculator" class="card-link">Open Calculator →</a>
+  </div>
+
+  <div class="tool-card">
+    <div>
+      <span class="tool-icon">🕌</span>
+      <h3>Zakat & Gold/Silver Rates</h3>
+      <p>Calculate exact 2.5% Zakat on wealth and check live gold & silver values by Tola, Masha, and Gram.</p>
+    </div>
+    <a href="/calculator" class="card-link">Calculate Now →</a>
+  </div>
+
+  <div class="tool-card">
+    <div>
+      <span class="tool-icon">📷</span>
+      <h3>Camera & QR Code Scanner</h3>
+      <p>Scan QR codes and barcodes at high speed using your camera or uploaded images and share results instantly.</p>
+    </div>
+    <a href="/scanner" class="card-link">Open Scanner →</a>
+  </div>
+
+  <div class="tool-card">
+    <div>
+      <span class="tool-icon">📝</span>
+      <h3>Smart Notepad</h3>
+      <p>Write, auto-save, download (.txt), or share your important notes and calculation records securely.</p>
+    </div>
+    <a href="/calculator" class="card-link">Open Notepad →</a>
+  </div>
+
+  <div class="tool-card">
+    <div>
+      <span class="tool-icon">📖</span>
+      <h3>Dictionary & Word Tools</h3>
+      <p>Look up word meanings, definitions, synonyms, and pronunciation guides quickly in one place.</p>
+    </div>
+    <a href="/dictionary" class="card-link">Open Dictionary →</a>
+  </div>
+</section>
+
+<!-- 3. کلر تھیم کسٹمائزر (نئے App انجن سے جڑا ہوا) -->
+<section class="theme-panel">
+  <div class="theme-header">
+    <div>
+      <h3>🎨 Customize Website Colors (Your Choice)</h3>
+      <p style="opacity:0.8; margin-top:4px;">Change background and text colors across the entire website according to your eye comfort:</p>
+    </div>
+    <div class="preset-btns">
+      <button type="button" class="preset-btn" style="background:#F8FAFC;color:#0F172A;" onclick="App.setTheme('#F8FAFC','#0F172A')">☀️ Light</button>
+      <button type="button" class="preset-btn" style="background:#0F172A;color:#F8FAFC;" onclick="App.setTheme('#0F172A','#F8FAFC')">🌙 Dark</button>
+      <button type="button" class="preset-btn" style="background:#FEF9C3;color:#1E293B;" onclick="App.setTheme('#FEF9C3','#1E293B')">👁️ Eye-Care</button>
+    </div>
+  </div>
+
+  <div class="color-controls">
+    <div class="picker-box">
+      <span>🖌️ Background Color:</span>
+      <input type="color" id="bgPick" value="#F8FAFC" oninput="App.setTheme(this.value, document.getElementById('txtPick').value)">
+    </div>
+    <div class="picker-box">
+      <span>✍️ Text Color:</span>
+      <input type="color" id="txtPick" value="#0F172A" oninput="App.setTheme(document.getElementById('bgPick').value, this.value)">
+    </div>
+    <button type="button" class="btn-reset" onclick="App.resetTheme()">🔄 Reset Default</button>
+  </div>
+</section>
+{% endblock %}

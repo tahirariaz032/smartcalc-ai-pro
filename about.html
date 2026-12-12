@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+{% block title %}ہمارے بارے میں (About Us) - SmartCalc AI Pro{% endblock %}
+
+{% block meta %}
+<meta name="description" content="SmartCalc AI Pro کے بارے میں جانیں۔ ہم صارفین کو روزمرہ حساب کتاب، شرعی زکوٰۃ کیلکولیٹر، وائس ٹرانسلیٹر اور QR اسکینر جیسے مفت اور محفوظ ٹولز فراہم کرتے ہیں۔">
+<meta name="keywords" content="About SmartCalc AI Pro, Urdu Calculators, Zakat Calculator, Voice Translator, Free Online Tools">
+<meta property="og:title" content="ہمارے بارے میں (About Us) - SmartCalc AI Pro">
+<meta property="og:description" content="روزمرہ زندگی کے حساب کتاب اور جدید ڈیجیٹل ضروریات کے لیے تیز ترین اور بالکل مفت اردو و عالمی ٹولز۔">
+<meta property="og:url" content="{{ request.url_root.rstrip('/') }}/about">
+<meta property="og:type" content="website">
+<meta name="robots" content="index, follow">
+{% endblock %}
+
+{% block extra_css %}
+<link rel="preconnect" href="https://googleapis.com">
+<link rel="preconnect" href="https://gstatic.com" crossorigin>
+<link href="https://googleapis.com" rel="stylesheet">
+<style>
+  .about-wrap {
+    max-width: 880px;
+    margin: 0 auto;
+    direction: rtl;
+    text-align: right;
+    font-family: 'Noto Sans Arabic', system-ui, -apple-system, sans-serif;
+  }
+  .about-top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .btn-home-back {
+    background: var(--pri);
+    color: #FFFFFF !important;
+    padding: 9px 18px;
+    border-radius: 10px;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 14px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: 0.2s;
+  }
+  .btn-home-back:hover {
+    opacity: 0.9;
+    transform: translateY(-2px);
+  }
+  .about-card {
+    background: var(--card);
+    color: var(--txt);
+    border: 1px solid var(--brd);
+    border-radius: 20px;
+    padding: 32px 26px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.05);
+    margin-bottom: 22px;
+  }
+  .about-card h1 {
+    color: var(--pri);
+    font-size: 1.9em;
+    font-weight: 800;
+    margin-bottom: 16px;
+  }
+  .about-card h2 {
+    color: var(--pri);
+    font-size: 1.35em;
+    font-weight: 700;
+    margin-top: 26px;
+    margin-bottom: 10px;
+  }
+  .about-card p {
+    margin-bottom: 15px;
+    line-height: 1.95;
+    opacity: 0.94;
+  }
+  .about-list {
+    padding-right: 22px;
+    margin-bottom: 20px;
+  }
+  .about-list li {
+    margin-bottom: 12px;
+    line-height: 1.9;
+  }
+  .about-cta-box {
+    background: var(--bg);
+    border: 1px solid var(--brd);
+    border-radius: 14px;
+    padding: 20px;
+    margin-top: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .about-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .btn-contact-link {
+    background: #2563EB;
+    color: #FFFFFF !important;
+    padding: 10px 18px;
+    border-radius: 10px;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 14px;
+  }
+  .btn-wa-link {
+    background: #16A34A;
+    color: #FFFFFF !important;
+    padding: 10px 18px;
+    border-radius: 10px;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 14px;
+  }
+</style>
+{% endblock %}
+{% block content %}
+<div class="about-wrap">
+  <div class="about-top-bar">
+    <a href="/" class="btn-home-back">← واپس ہوم پیج پر جائیں</a>
+  </div>
+
+  <section class="about-card">
+    <h1>ہمارے بارے میں (About Us)</h1>
+    <p><strong>SmartCalc AI Pro</strong> میں خوش آمدید! ہمارا مقصد صارفین کو روزمرہ زندگی کے حساب کتاب اور جدید ڈیجیٹل ضروریات کے لیے ایک ہی پلیٹ فارم پر تیز ترین، درست اور بالکل مفت ٹولز فراہم کرنا ہے۔</p>
+
+    <h2>ہمارا مشن</h2>
+    <p>انٹرنیٹ پر بہت سے ٹولز موجود ہیں لیکن وہ یا تو پیچیدہ ہوتے ہیں یا ان میں بہت زیادہ اشتہارات ہوتے ہیں۔ ہم نے اس ویب سائٹ کو خاص طور پر آسان اردو اور عالمی زبانوں میں ڈیزائن کیا ہے تاکہ ہر عمر اور ہر طبقے کا فرد بغیر کسی اضافی ایپ کو ڈاؤن لوڈ کیے اپنے موبائل یا کمپیوٹر پر باآسانی کام کر سکے۔</p>
+
+    <h2>ہماری ویب سائٹ کی نمایاں خصوصیات:</h2>
+    <ul class="about-list">
+      <li><strong>مکمل رازداری (100% Privacy):</strong> ہمارا QR اسکینر اور وائس ٹائپنگ ٹول صارف کی کوئی بھی تصویر یا آواز سرور پر محفوظ نہیں کرتا۔</li>
+      <li><strong>شرعی اصولوں کے مطابق زکوٰۃ:</strong> سونا، چاندی اور نقد رقم پر واجب الادا زکوٰۃ کا درست حساب۔</li>
+      <li><strong>اپنی پسند کے رنگ اور حروف کا سائز:</strong> صارفین اپنی آنکھوں کی سہولت کے مطابق پوری ویب سائٹ کا بیک گراؤنڈ، تحریر کا رنگ اور حروف کا سائز خود تبدیل کر سکتے ہیں۔</li>
+      <li><strong>فوری وائس ٹرانسلیٹر اور ڈکشنری:</strong> 10 سے زائد زبانوں میں بول کر ترجمہ کرنے اور الفاظ کے معانی تلاش کرنے کی سہولت۔</li>
+    </ul>
+
+    <h2>ویب سائٹ بنوانے یا رابطہ کرنے کے لیے</h2>
+    <p>اگر آپ اپنے کاروبار یا ادارے کے لیے ایسی ہی جدید، تیز رفتار اور خوبصورت ویب سائٹ بنوانا چاہتے ہیں یا کوئی مشورہ دینا چاہتے ہیں تو ہمارے رابطہ صفحے یا واٹس ایپ کے ذریعے ہم سے ضرور رابطہ کریں۔</p>
+
+    <div class="about-cta-box">
+      <span><strong>براہِ راست رابطہ کریں:</strong></span>
+      <div class="about-actions">
+        <a href="/contact" class="btn-contact-link">📞 رابطہ صفحہ کھولیں</a>
+        <a href="javascript:void(0)" onclick="openAboutWhatsApp()" class="btn-wa-link">💬 واٹس ایپ پر بات کریں</a>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+  function openAboutWhatsApp() {
+    const base = ["https://", "wa", ".", "me", "/"].join("");
+    window.open(base + "923014917794", "_blank", "noopener");
+  }
+</script>
+{% endblock %}
