@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+
+    <!-- گوگل سرچ کنسول ویریفکیشن کوڈ -->
+    <meta name="google-site-verification" content="xZDMS5PERHEDidxcJHrcetKgl9Dj1qoVjCb_OSDU608" />
+
+    <!-- براؤزر ٹیب اور لوگو -->
+    <meta name="theme-color" content="#2563EB">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%232563EB'/><text x='50' y='69' font-size='56' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='800'>S</text></svg>">
+
+    <title>{% block title %}SmartCalc AI Pro — Smart Calculators, Translator & QR Tools{% endblock %}</title>
+    <link rel="canonical" href="{{ request.url_root.rstrip('/') }}{{ request.path }}">
+    <link rel="sitemap" type="application/xml" title="Sitemap" href="{{ request.url_root.rstrip('/') }}/sitemap.xml">
+
+    {% block meta %}
+    <meta name="description" content="SmartCalc AI Pro offers free online AI calculators, instant voice translator, smart dictionary, and fast QR code scanner in one unified platform.">
+    <meta name="keywords" content="SmartCalc AI Pro, online calculator, AI voice translator, QR code scanner, Urdu dictionary, Zakat calculator">
+    <meta name="robots" content="index, follow">
+    {% endblock %}
+
+    <link rel="preconnect" href="https://googleapis.com">
+    <link rel="preconnect" href="https://gstatic.com" crossorigin>
+    <link href="https://googleapis.com" rel="stylesheet">
+
+    <style>
+      :root {
+        --bg: #F8FAFC; --txt: #0F172A; --txt-muted: #475569; --card: #FFFFFF;
+        --header-bg: rgba(255, 255, 255, 0.96); --pri: #2563EB; --pri-hover: #1D4ED8;
+        --brd: #E2E8F0; --hover: #EFF6FF; --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+      }
+      body.dark-mode {
+        --bg: #0B1120; --txt: #F1F5F9; --txt-muted: #94A3B8; --card: #1E293B;
+        --header-bg: rgba(15, 23, 42, 0.96); --pri: #38BDF8; --pri-hover: #7DD3FC;
+        --brd: #334155; --hover: #1E293B; --shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+      }
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      html {
+        font-size: 15px;
+        scroll-behavior: smooth;
+        width: 100%;
+        overflow-x: hidden;
+        -webkit-text-size-adjust: 100%;
+        text-size-adjust: 100%;
+      }
+      body {
+        width: 100%; overflow-x: hidden; background-color: var(--bg); color: var(--txt);
+        font-family: 'Inter', system-ui, sans-serif; line-height: 1.45;
+        transition: background-color 0.2s, color 0.2s; top: 0 !important;
+        position: static !important; display: flex; flex-direction: column; min-height: 100vh;
+      }
+      html[lang="ur"] body { font-family: 'Noto Nastaliq Urdu', 'Inter', sans-serif; line-height: 1.65; }
+      html[lang="ur"] main, html[lang="ar"] main { text-align: right; }
+
+      .goog-te-banner-frame.skiptranslate, .goog-te-gadget-icon, .goog-logo-link,
+      .skiptranslate iframe, #goog-gt-tt, .goog-te-balloon-frame, body > .skiptranslate {
+        display: none !important; height: 0 !important; width: 0 !important; overflow: hidden !important;
+      }
+      .goog-text-highlight { background: none !important; box-shadow: none !important; }
+            #sc-top-bar {
+        width: 100%; background: #0F172A; color: #FFFFFF; padding: 5px 8px;
+        display: flex; justify-content: center; align-items: center; gap: 6px;
+        flex-wrap: nowrap; overflow-x: auto; border-bottom: 1px solid #334155;
+        z-index: 1001; direction: ltr !important; scrollbar-width: none;
+      }
+      #sc-top-bar::-webkit-scrollbar { display: none; }
+      .top-control-group {
+        display: flex; align-items: center; gap: 4px; background: #1E293B;
+        padding: 3px 8px; border-radius: 999px; border: 1px solid #334155; white-space: nowrap;
+      }
+      #scLangPicker {
+        font-weight: 600; padding: 2px 4px; border-radius: 4px; border: none;
+        background: transparent; color: #FFFFFF; cursor: pointer; font-size: 0.78rem;
+      }
+      #scLangPicker option { background: #0F172A; color: #FFFFFF; }
+      #scThemeBtn {
+        background: #1E293B; color: #F8FAFC; border: 1px solid #38BDF8; padding: 3px 10px;
+        border-radius: 999px; font-weight: 600; cursor: pointer; font-size: 0.78rem; white-space: nowrap;
+      }
+
+      header {
+        width: 100%; background: var(--header-bg); backdrop-filter: blur(10px);
+        border-bottom: 1px solid var(--brd); position: sticky; top: 0; z-index: 1000; box-shadow: var(--shadow);
+      }
+      .nav-wrapper {
+        max-width: 1200px; margin: 0 auto; padding: 8px 12px; display: flex;
+        flex-direction: column; gap: 8px;
+      }
+      .brand-row {
+        display: flex; justify-content: space-between; align-items: center; width: 100%;
+      }
+      .logo { font-size: 1.15rem; font-weight: 800; color: var(--pri); text-decoration: none; }
+      .btn-login {
+        background: var(--pri); color: #FFFFFF !important; padding: 4px 12px;
+        border-radius: 999px; font-size: 0.8rem; font-weight: 600; text-decoration: none;
+      }
+
+      nav {
+        display: flex; align-items: center; gap: 6px; overflow-x: auto;
+        white-space: nowrap; padding-bottom: 2px; scrollbar-width: none; width: 100%;
+      }
+      nav::-webkit-scrollbar { display: none; }
+      nav a {
+        text-decoration: none; color: var(--txt); font-weight: 600; font-size: 0.82rem;
+        padding: 5px 12px; border-radius: 999px; border: 1px solid var(--brd);
+        background: var(--card); transition: 0.2s; flex-shrink: 0;
+      }
+      nav a:hover, nav a.active-link {
+        background: var(--pri); color: #FFFFFF !important; border-color: var(--pri);
+      }
+      .btn-translator {
+        background: linear-gradient(135deg, #2563EB, #7C3AED);
+        color: #FFFFFF !important; border: none !important;
+      }
+
+      .container { width: 100%; max-width: 1140px; margin: 12px auto; padding: 0 12px; flex: 1; }
+      footer {
+        width: 100%; background: var(--card); border-top: 1px solid var(--brd);
+        padding: 20px 12px; text-align: center; font-size: 0.82rem; color: var(--txt-muted); margin-top: auto;
+      }
+      .flinks { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+      .flinks a { color: var(--txt); text-decoration: none; font-weight: 600; }
+      .wa-badge { background: #16A34A; color: #FFFFFF !important; padding: 4px 12px; border-radius: 999px; font-size: 0.8rem; }
+      #scBackToTop {
+        position: fixed; bottom: 18px; right: 16px; background: var(--pri); color: #FFFFFF;
+        border: none; width: 38px; height: 38px; border-radius: 50%; font-size: 1rem;
+        cursor: pointer; display: none; align-items: center; justify-content: center; z-index: 999;
+      }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<div id="sc-top-bar" class="notranslate">
+  <div class="top-control-group">
+    <span style="font-size:0.8rem;">🌐</span>
+    <select id="scLangPicker" aria-label="Language" onchange="changeFullSiteLanguage(this.value)">
+      <option value="en">🇬🇧 English</option>
+      <option value="ur">🇵🇰 اردو</option>
+      <option value="ar">🇸🇦 العربية</option>
+      <option value="hi">🇮🇳 हिन्दी</option>
+      <option value="bn">🇧🇩 বাংলা</option>
+      <option value="tr">🇹🇷 Türkçe</option>
+      <option value="fr">🇫🇷 Français</option>
+      <option value="es">🇪🇸 Español</option>
+      <option value="de">🇩🇪 Deutsch</option>
+      <option value="zh-CN">🇨🇳 中文</option>
+    </select>
+    <div id="google_translate_element" style="display:none !important;"></div>
+  </div>
+
+  <div class="top-control-group">
+    <span style="color:#94A3B8;font-weight:700;font-size:0.7rem;">A</span>
+    <input type="range" id="scFontSlider" aria-label="Font Size" min="13" max="20" value="15" oninput="changeGlobalFontSize(this.value)" style="width:55px;accent-color:#38BDF8;cursor:pointer;">
+    <span id="scFontVal" style="color:#38BDF8;font-weight:700;font-size:0.72rem;">15px</span>
+  </div>
+
+  <button type="button" id="scThemeBtn" onclick="toggleDarkMode()">🌙 Dark</button>
+</div>
+
+<header>
+  <div class="nav-wrapper">
+    <div class="brand-row">
+      <a href="/" class="logo notranslate">⚡ SmartCalc AI Pro</a>
+      <a href="/login" class="btn-login">Login</a>
+    </div>
+    <nav id="mainNav">
+      <a href="/">🏠 Home</a>
+      <a href="/translator" class="btn-translator">🌐 Translator</a>
+      <a href="/calculator">🧮 Calculators</a>
+      <a href="/scanner">📷 QR Scanner</a>
+      <a href="/dictionary">📖 Dictionary</a>
+      <a href="/about">ℹ️ About Us</a>
+      <a href="/privacy">🔒 Privacy</a>
+      <a href="/contact">📞 Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+  {% block content %}{% endblock %}
+</main>
+
+<button type="button" id="scBackToTop" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">⬆️</button>
+
+<footer>
+  <div class="flinks">
+    <a href="/">Home</a>
+    <a href="/translator">Translator</a>
+    <a href="/calculator">Calculators</a>
+    <a href="/scanner">QR Scanner</a>
+    <a href="/dictionary">Dictionary</a>
+    <a href="/about">About Us</a>
+    <a href="/privacy">Privacy Policy</a>
+    <a href="/contact">Contact Us</a>
+    <a href="javascript:void(0)" onclick="openFooterWhatsApp()" class="wa-badge notranslate">💬 WhatsApp</a>
+  </div>
+  <p>&copy; 2026 <strong>SmartCalc AI Pro</strong> — All Rights Reserved.</p>
+</footer>
+
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+
+<script>
+  function openFooterWhatsApp() {
+    const u = ["https://", "wa", ".", "me", "/", "923014917794"].join("");
+    window.open(u, "_blank", "noopener");
+  }
+
+  function googleTranslateElementInit() {
+    new google.translate.TranslateElement({
+      pageLanguage: 'en',
+      includedLanguages: 'en,ur,ar,hi,bn,tr,fr,es,de,zh-CN',
+      autoDisplay: false
+    }, 'google_translate_element');
+  }
+
+  function setGoogleCookie(val) {
+    const d = window.location.hostname;
+    const parts = d.split('.');
+    const rootDomain = parts.length > 2 ? '.' + parts.slice(-2).join('.') : '.' + d;
+    document.cookie = "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+    document.cookie = "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=" + d;
+    document.cookie = "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=" + rootDomain;
+    if (val) {
+      document.cookie = "googtrans=" + val + "; path=/";
+      document.cookie = "googtrans=" + val + "; path=/; domain=" + d;
+      document.cookie = "googtrans=" + val + "; path=/; domain=" + rootDomain;
+    }
+  }
+
+  function changeFullSiteLanguage(lang) {
+    localStorage.setItem('sc_selected_lang', lang);
+    setGoogleCookie(lang === 'en' ? null : '/en/' + lang);
+    window.location.reload();
+  }
+
+  window.addEventListener('DOMContentLoaded', function() {
+    const savedLang = localStorage.getItem('sc_selected_lang') || 'en';
+    const picker = document.getElementById('scLangPicker');
+    if (picker) picker.value = savedLang;
+    document.documentElement.setAttribute('dir', 'ltr');
+    document.documentElement.setAttribute('lang', savedLang);
+  });
+
+  function changeGlobalFontSize(val) {
+    document.documentElement.style.fontSize = val + 'px';
+    document.getElementById('scFontVal').innerText = val + 'px';
+    localStorage.setItem('sc_font_size', val);
+  }
+
+  const savedFont = localStorage.getItem('sc_font_size');
+  if (savedFont) {
+    document.documentElement.style.fontSize = savedFont + 'px';
+    document.getElementById('scFontSlider').value = savedFont;
+    document.getElementById('scFontVal').innerText = savedFont + 'px';
+  }
+
+  function toggleDarkMode() {
+    document.body.classList.toggle('dark-mode');
+    const isDark = document.body.classList.contains('dark-mode');
+    document.getElementById('scThemeBtn').innerHTML = isDark ? '☀️ Light' : '🌙 Dark';
+    localStorage.setItem('sc_dark_mode', isDark ? '1' : '0');
+  }
+
+  if (localStorage.getItem('sc_dark_mode') === '1') {
+    document.body.classList.add('dark-mode');
+    document.getElementById('scThemeBtn').innerHTML = '☀️ Light';
+  }
+
+  window.addEventListener('scroll', function() {
+    const topBtn = document.getElementById('scBackToTop');
+    topBtn.style.display = (window.scrollY > 250) ? 'flex' : 'none';
+  });
+
+  const gt = document.createElement('script');
+  gt.src = ["https://", "translate", ".", "googleapis", ".", "com", "/translate_a/element.js?cb=googleTranslateElementInit"].join("");
+  gt.async = true;
+  document.body.appendChild(gt);
+</script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>
