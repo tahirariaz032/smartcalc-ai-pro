@@ -1,0 +1,350 @@
+{% extends "base.html" %}
+{% block title %}عالمی وائس مترجم اور OCR کیمرہ ٹرانسلیٹر | SmartCalc AI Pro{% endblock %}
+
+{% block meta %}
+<meta name="description" content="Free Real-Time Voice-to-Voice Translator and Camera/Image OCR Text Translator by SmartCalc AI Pro. Translate Urdu, English, Arabic, Hindi, and 15+ languages instantly with natural voice playback.">
+<meta name="keywords" content="Voice Translator, Urdu to English Translator, Image Text Translator, OCR Translator, Real-Time Speech Translation, SmartCalc AI Pro">
+<meta property="og:title" content="عالمی وائس مترجم اور OCR کیمرہ ٹرانسلیٹر | SmartCalc AI Pro">
+<meta property="og:description" content="بول کر یا تصویر اپ لوڈ کر کے فوری ترجمہ کریں اور قدرتی آواز میں سنیں—بالکل مفت اور محفوظ۔">
+<meta property="og:url" content="{{ request.url_root.rstrip('/') }}/translator">
+<meta property="og:type" content="website">
+<meta name="robots" content="index, follow">
+{% endblock %}
+
+{% block extra_css %}
+<style>
+  .tr-wrap {
+    max-width: 820px;
+    margin: 0 auto;
+    direction: rtl;
+    text-align: right;
+  }
+  .tr-card {
+    background: var(--card);
+    color: var(--txt);
+    border: 1px solid var(--brd);
+    border-radius: 24px;
+    padding: 28px 22px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+  }
+  .tr-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .tr-header h1 {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--pri);
+  }
+  .tr-subtitle {
+    font-size: 0.95rem;
+    opacity: 0.85;
+    margin-bottom: 20px;
+  }
+  .btn-home-pill {
+    text-decoration: none;
+    color: var(--pri) !important;
+    font-weight: 700;
+    font-size: 0.9rem;
+    background: var(--bg);
+    padding: 7px 15px;
+    border-radius: 12px;
+    border: 1px solid var(--brd);
+    transition: 0.2s;
+  }
+  .btn-home-pill:hover {
+    border-color: var(--pri);
+  }
+  .lang-bar {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 12px;
+    align-items: center;
+    margin-bottom: 18px;
+  }
+  @media (max-width: 620px) {
+    .lang-bar { grid-template-columns: 1fr; }
+  }
+  .lang-box label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 700;
+    margin-bottom: 6px;
+    opacity: 0.85;
+  }
+  .lang-select {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 14px;
+    border: 1.5px solid var(--brd);
+    background: var(--bg);
+    color: var(--txt);
+    font-weight: 700;
+    font-size: 0.95rem;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .lang-select:focus {
+    outline: none;
+    border-color: var(--pri);
+  }
+  .btn-swap {
+    background: var(--bg);
+    color: var(--pri);
+    border: 1.5px solid var(--brd);
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    font-size: 1.2rem;
+    font-weight: 800;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 18px auto 0;
+    transition: 0.25s;
+  }
+  @media (max-width: 620px) {
+    .btn-swap { margin: 0 auto; }
+  }
+  .btn-swap:hover {
+    border-color: var(--pri);
+    transform: rotate(180deg);
+  }
+  .tr-textarea {
+    width: 100%;
+    padding: 16px;
+    border-radius: 16px;
+    border: 1.5px solid var(--brd);
+    background: var(--bg);
+    color: var(--txt);
+    font-size: 1.05rem;
+    font-family: inherit;
+    line-height: 1.85;
+    resize: vertical;
+    margin-bottom: 14px;
+  }
+  .tr-textarea:focus {
+    outline: none;
+    border-color: var(--pri);
+    box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+  }
+  .tools-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .soft-pill {
+    flex: 1;
+    min-width: 125px;
+    background: var(--bg);
+    color: var(--txt);
+    border: 1.5px solid var(--brd);
+    border-radius: 14px;
+    padding: 12px 14px;
+    font-weight: 700;
+    font-size: 0.95rem;
+    font-family: inherit;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: 0.2s;
+  }
+  .soft-pill:hover {
+    border-color: var(--pri);
+    color: var(--pri);
+  }
+  .soft-pill.recording {
+    background: #FEE2E2;
+    color: #DC2626;
+    border-color: #DC2626;
+  }
+  .auto-speak-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+    padding: 10px 14px;
+    background: var(--bg);
+    border: 1px solid var(--brd);
+    border-radius: 12px;
+    font-size: 0.92rem;
+    font-weight: 700;
+  }
+  .btn-translate-main {
+    width: 100%;
+    background: linear-gradient(135deg, #2563EB, #1D4ED8);
+    color: #FFFFFF !important;
+    border: none;
+    border-radius: 16px;
+    padding: 16px;
+    font-size: 1.15rem;
+    font-weight: 800;
+    font-family: inherit;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(37, 99, 235, 0.25);
+    margin-bottom: 20px;
+    transition: 0.2s;
+  }
+  .btn-translate-main:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 25px rgba(37, 99, 235, 0.35);
+  }
+  .output-card {
+    background: var(--bg);
+    border: 1.5px solid var(--brd);
+    border-radius: 18px;
+    padding: 20px;
+  }
+  .output-label {
+    font-size: 0.9rem;
+    font-weight: 700;
+    opacity: 0.8;
+    margin-bottom: 8px;
+  }
+  .output-text {
+    min-height: 80px;
+    font-size: 1.18rem;
+    font-weight: 700;
+    line-height: 1.9;
+    word-break: break-word;
+    margin-bottom: 18px;
+  }
+  .output-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+</style>
+{% endblock %}
+{% block content %}
+<div class="tr-wrap">
+  <section class="tr-card">
+    <div class="tr-header">
+      <h1>🌐 عالمی وائس اور کیمرہ مترجم</h1>
+      <a href="/" class="btn-home-pill">🏠 ہوم پیج</a>
+    </div>
+    <p class="tr-subtitle">اپنی زبان میں بولیں، تحریر لکھیں، یا تصویر/کیمرے سے متن اسکین کر کے فوری ترجمہ اور قدرتی آواز سنیں۔</p>
+
+    <div class="lang-bar">
+      <div class="lang-box">
+        <label for="srcLang">اصل زبان (From):</label>
+        <select id="srcLang" class="lang-select">
+          <option value="ur-PK">🇵🇰 اردو (Urdu)</option>
+          <option value="en-US">🇬🇧 English (انگریزی)</option>
+          <option value="ar-SA">🇸🇦 العربية (عربی)</option>
+          <option value="hi-IN">🇮🇳 हिन्दी (ہندی)</option>
+          <option value="bn-BD">🇧🇩 বাংলা (بنگالی)</option>
+          <option value="tr-TR">🇹🇷 Türkçe (ترکی)</option>
+          <option value="fr-FR">🇫🇷 Français (فرانسیسی)</option>
+          <option value="es-ES">🇪🇸 Español (ہسپانوی)</option>
+          <option value="de-DE">🇩🇪 Deutsch (جرمن)</option>
+          <option value="zh-CN">🇨🇳 中文 (چینی)</option>
+        </select>
+      </div>
+
+      <button type="button" class="btn-swap" onclick="swapTranslatorLanguages()" title="زبانیں آپس میں بدلیں" aria-label="Swap Languages">⇄</button>
+
+      <div class="lang-box">
+        <label for="tgtLang">مطلوبہ زبان (To):</label>
+        <select id="tgtLang" class="lang-select">
+          <option value="en">🇬🇧 English (انگریزی)</option>
+          <option value="ur">🇵🇰 اردو (Urdu)</option>
+          <option value="ar">🇸🇦 العربية (عربی)</option>
+          <option value="hi">🇮🇳 हिन्दी (ہندی)</option>
+          <option value="bn">🇧🇩 বাংলা (بنگالی)</option>
+          <option value="tr">🇹🇷 Türkçe (ترکی)</option>
+          <option value="fr">🇫🇷 Français (فرانسیسی)</option>
+          <option value="es">🇪🇸 Español (ہسپانوی)</option>
+          <option value="de">🇩🇪 Deutsch (جرمن)</option>
+          <option value="zh-CN">🇨🇳 中文 (چینی)</option>
+        </select>
+      </div>
+    </div>
+
+    <textarea id="inputText" class="tr-textarea" rows="4" placeholder="یہاں کچھ لکھیں، مائیک دبا کر بولیں، یا تصویر سے تحریر اسکین کریں..." aria-label="Text to translate"></textarea>
+
+    <div class="tools-row">
+      <button type="button" id="voiceBtn" class="soft-pill" onclick="App.startVoiceRecognition()">
+        <span>وائس</span> <span>🎤</span>
+      </button>
+      <button type="button" class="soft-pill" onclick="App.speakSourceText()">
+        <span>اصل آواز سنیں</span> <span>🔊</span>
+      </button>
+      <button type="button" class="soft-pill" onclick="document.getElementById('ocrFileInput').click()">
+        <span>تصویر / کیمرہ OCR</span> <span>📷</span>
+      </button>
+      <button type="button" class="soft-pill" onclick="clearTranslatorBox()">
+        <span>صاف کریں</span> <span>🧹</span>
+      </button>
+    </div>
+
+    <input type="file" id="ocrFileInput" accept="image/*" style="display:none;" onchange="App.processImageOCR(this)">
+
+    <div class="auto-speak-row">
+      <input type="checkbox" id="autoSpeakCheck" checked style="width:18px; height:18px; accent-color:var(--pri); cursor:pointer;">
+      <label for="autoSpeakCheck" style="cursor:pointer;">ترجمہ ہوتے ہی خودکار آواز میں سنائیں (Real-Time Voice Playback)</label>
+    </div>
+
+    <button type="button" class="btn-translate-main" onclick="App.translateText()">✨ ابھی ترجمہ کریں</button>
+
+    <div class="output-card">
+      <div class="output-label">ترجمہ شدہ نتیجہ:</div>
+      <div id="resultOutput" class="output-text" role="region" aria-live="polite">ترجمہ یہاں ظاہر ہوگا...</div>
+
+      <div class="output-actions">
+        <button type="button" class="soft-pill" onclick="App.playTranslatedVoice()">
+          <span>🔊 ترجمہ سنیں</span>
+        </button>
+        <button type="button" class="soft-pill" onclick="App.copyTranslatedText()">
+          <span id="copyBtnText">📋 کاپی کریں</span>
+        </button>
+        <button type="button" class="soft-pill" onclick="shareTranslatedResult()">
+          <span>💬 واٹس ایپ شیئر</span>
+        </button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+  function swapTranslatorLanguages() {
+    const src = document.getElementById("srcLang");
+    const tgt = document.getElementById("tgtLang");
+    const srcCode = src.value.split("-")[0];
+    const tgtCode = tgt.value;
+
+    for (let opt of src.options) {
+      if (opt.value.startsWith(tgtCode)) {
+        src.value = opt.value;
+        break;
+      }
+    }
+    for (let opt of tgt.options) {
+      if (opt.value === srcCode) {
+        tgt.value = opt.value;
+        break;
+      }
+    }
+  }
+
+  function clearTranslatorBox() {
+    document.getElementById("inputText").value = "";
+    document.getElementById("resultOutput").textContent = "ترجمہ یہاں ظاہر ہوگا...";
+  }
+
+  function shareTranslatedResult() {
+    const txt = document.getElementById("resultOutput").textContent.trim();
+    if (!txt || txt === "ترجمہ یہاں ظاہر ہوگا...") return;
+    const base = ["https://", "wa", ".", "me", "/?text="].join("");
+    window.open(base + encodeURIComponent(txt), "_blank", "noopener");
+  }
+</script>
+{% endblock %}

@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QR اور بارکوڈ اسکینر | SmartCalc AI Pro</title>
+    <link href="https://googleapis.com" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Noto Nastaliq Urdu', 'Plus Jakarta Sans', system-ui, sans-serif;
+            background-color: #eef2f6;
+            color: #0f172a;
+            padding: 18px 16px 40px;
+            min-height: 100vh;
+            line-height: 1.9;
+        }
+        .container { max-width: 520px; margin: 0 auto; }
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+        }
+        .top-bar a {
+            text-decoration: none;
+            color: #1d4ed8;
+            font-weight: 700;
+            font-size: 0.95rem;
+            background: #ffffff;
+            padding: 6px 14px;
+            border-radius: 12px;
+            border: 1px solid #cbd5e1;
+        }
+        .action-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            margin-bottom: 16px;
+        }
+        .soft-btn {
+            background-color: #e8ecf2;
+            color: #1e293b;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 18px;
+            padding: 16px 12px;
+            font-size: 1.15rem;
+            font-weight: 700;
+            font-family: inherit;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+        }
+        .soft-btn:active { background-color: #dce2ec; }
+        .cam-box {
+            display: none;
+            width: 100%;
+            background: #0f172a;
+            border-radius: 18px;
+            overflow: hidden;
+            margin-bottom: 16px;
+            border: 2px solid #cbd5e1;
+        }
+        video {
+            width: 100%;
+            display: block;
+            max-height: 300px;
+            object-fit: cover;
+        }
+        .primary-btn {
+            width: 100%;
+            background-color: #1d4ed8;
+            color: #ffffff;
+            border: none;
+            border-radius: 18px;
+            padding: 18px 20px;
+            font-size: 1.25rem;
+            font-weight: 700;
+            font-family: inherit;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 6px 16px rgba(29, 78, 216, 0.25);
+            margin-bottom: 24px;
+        }
+        .primary-btn.loading { background-color: #93c5fd; }
+        .primary-btn.stop-mode { background-color: #dc2626; }
+        .result-section { text-align: right; padding-top: 8px; }
+        .result-label {
+            color: #475569;
+            font-size: 1.05rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        .result-value {
+            color: #0f172a;
+            font-size: 1.3rem;
+            font-weight: 700;
+            word-break: break-word;
+            margin-bottom: 22px;
+            min-height: 45px;
+        }
+        .result-value.ltr-text {
+            direction: ltr;
+            text-align: right;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        .bottom-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="top-bar">
+        <strong style="color:#1e293b; font-size:1.05rem;">SmartCalc AI Pro</strong>
+        <a href="/">🏠 ہوم پیج</a>
+    </div>
+
+    <div class="action-grid">
+        <button type="button" class="soft-btn" id="btnCam">کیمرہ 📷</button>
+        <button type="button" class="soft-btn" id="btnGal">گیلری 🖼️</button>
+        <button type="button" class="soft-btn" id="btnSwitch">کیمرہ بدلیں 🔄</button>
+        <button type="button" class="soft-btn" id="btnClear">صاف کریں 🧹</button>
+    </div>
+
+    <input type="file" id="fileInput" accept="image/*" style="display:none;">
+
+    <div class="cam-box" id="camBox">
+        <video id="video" playsinline></video>
+    </div>
+
+    <button type="button" class="primary-btn" id="btnMainAction">✨ اسکین شروع کریں</button>
+
+    <div class="result-section">
+        <div class="result-label">اسکین شدہ نتیجہ:</div>
+        <div class="result-value" id="resultText">کیمرہ آن کریں یا گیلری سے QR کوڈ کی تصویر منتخب کریں۔</div>
+
+        <div class="bottom-grid">
+            <button type="button" class="soft-btn" id="btnCopy">📋 کاپی کریں</button>
+            <button type="button" class="soft-btn" id="btnOpen">🔗 لنک کھولیں</button>
+        </div>
+    </div>
+</div>
+<canvas id="canvas" style="display:none;"></canvas>
+
+<script>
+const video = document.getElementById("video");
+const camBox = document.getElementById("camBox");
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+const btnCam = document.getElementById("btnCam");
+const btnGal = document.getElementById("btnGal");
+const btnSwitch = document.getElementById("btnSwitch");
+const btnClear = document.getElementById("btnClear");
+const btnMainAction = document.getElementById("btnMainAction");
+const fileInput = document.getElementById("fileInput");
+const resultText = document.getElementById("resultText");
+const btnCopy = document.getElementById("btnCopy");
+const btnOpen = document.getElementById("btnOpen");
+
+let stream = null;
+let scanTimer = null;
+let facingMode = "environment";
+let scannedValue = "";
+
+function setStatus(msg, isLoading = false) {
+    resultText.classList.remove("ltr-text");
+    resultText.innerText = msg;
+    if (isLoading) {
+        btnMainAction.classList.add("loading");
+        btnMainAction.innerText = "⏳ اسکین ہو رہا ہے...";
+    } else {
+        btnMainAction.classList.remove("loading");
+    }
+}
+
+function showSuccess(data) {
+    scannedValue = data;
+    resultText.classList.add("ltr-text");
+    resultText.innerText = data;
+    btnMainAction.classList.remove("loading", "stop-mode");
+    btnMainAction.innerText = "✨ دوبارہ اسکین کریں";
+    if (navigator.vibrate) navigator.vibrate(150);
+}
+
+function stopCamera() {
+    if (scanTimer) {
+        clearInterval(scanTimer);
+        scanTimer = null;
+    }
+    if (stream) {
+        stream.getTracks().forEach(t => t.stop());
+        stream = null;
+    }
+    camBox.style.display = "none";
+    btnMainAction.classList.remove("stop-mode", "loading");
+    btnMainAction.innerText = "✨ اسکین شروع کریں";
+}
+
+async function decodeCanvas() {
+    if ("BarcodeDetector" in window) {
+        try {
+            const detector = new BarcodeDetector({ formats: ["qr_code", "ean_13", "code_128", "upc_a"] });
+            const found = await detector.detect(canvas);
+            if (found && found.length > 0) {
+                return found.item(0).rawValue;
+            }
+        } catch (e) {}
+    }
+
+    return new Promise((resolve) => {
+        canvas.toBlob(async (blob) => {
+            if (!blob) return resolve(null);
+            try {
+                const fd = new FormData();
+                fd.append("image", blob, "scan.jpg");
+                const resp = await fetch("/api/scan-qr", { method: "POST", body: fd });
+                const json = await resp.json();
+                if (json.status === "success" && json.data) {
+                    return resolve(json.data);
+                }
+            } catch (e) {}
+            resolve(null);
+        }, "image/jpeg", 0.85);
+    });
+}
+
+async function startCamera() {
+    stopCamera();
+    setStatus("کیمرہ آن کیا جا رہا ہے...", true);
+    try {
+        stream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: facingMode }
+        });
+        video.srcObject = stream;
+        await video.play();
+        camBox.style.display = "block";
+        btnMainAction.classList.remove("loading");
+        btnMainAction.classList.add("stop-mode");
+        btnMainAction.innerText = "⏹️ کیمرہ بند کریں";
+        resultText.innerText = "کیمرے کے سامنے QR کوڈ رکھیں...";
+
+        scanTimer = setInterval(async () => {
+            if (video.readyState !== video.HAVE_ENOUGH_DATA) return;
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            ctx.drawImage(video, 0, 0);
+            const code = await decodeCanvas();
+            if (code) {
+                stopCamera();
+                showSuccess(code);
+            }
+        }, 900);
+    } catch (err) {
+        stopCamera();
+        setStatus("کیمرہ نہیں کھل سکا۔ براؤزر میں کیمرے کی اجازت (Allow) دیں۔");
+    }
+}
+
+btnCam.onclick = startCamera;
+
+btnMainAction.onclick = () => {
+    if (stream) {
+        stopCamera();
+    } else {
+        startCamera();
+    }
+};
+
+btnSwitch.onclick = () => {
+    facingMode = (facingMode === "environment") ? "user" : "environment";
+    if (stream) startCamera();
+};
+
+btnGal.onclick = () => fileInput.click();
+
+fileInput.onchange = (e) => {
+    const file = e.target.files.item(0);
+    if (!file) return;
+    stopCamera();
+    setStatus("تصویر اسکین کی جا رہی ہے...", true);
+
+    const img = new Image();
+    img.onload = async () => {
+        canvas.width = img.width;
+        canvas.height = img.height;
+        ctx.drawImage(img, 0, 0);
+        const code = await decodeCanvas();
+        if (code) {
+            showSuccess(code);
+        } else {
+            btnMainAction.classList.remove("loading");
+            btnMainAction.innerText = "✨ اسکین شروع کریں";
+            setStatus("تصویر میں کوئی واضح QR یا بارکوڈ نہیں ملا۔");
+        }
+        URL.revokeObjectURL(img.src);
+    };
+    img.onerror = () => {
+        btnMainAction.classList.remove("loading");
+        setStatus("تصویر لوڈ نہیں ہو سکی۔");
+    };
+    img.src = URL.createObjectURL(file);
+    fileInput.value = "";
+};
+
+btnClear.onclick = () => {
+    stopCamera();
+    scannedValue = "";
+    setStatus("کیمرہ آن کریں یا گیلری سے QR کوڈ کی تصویر منتخب کریں۔");
+};
+
+btnCopy.onclick = () => {
+    if (!scannedValue) return;
+    navigator.clipboard.writeText(scannedValue);
+    btnCopy.innerText = "✅ کاپی ہو گیا";
+    setTimeout(() => btnCopy.innerText = "📋 کاپی کریں", 1600);
+};
+
+btnOpen.onclick = () => {
+    if (!scannedValue) return;
+    const url = /^https?:\/\//i.test(scannedValue) ? scannedValue : "https://google.com" + encodeURIComponent(scannedValue);
+    window.open(url, "_blank");
+};
+</script>
+</body>
+</html>
